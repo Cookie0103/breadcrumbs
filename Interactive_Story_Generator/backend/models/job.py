@@ -14,5 +14,5 @@ class StoryJob(Base):
     story_id = Column(Integer, nullable=True) # 可以是Null
     error = Column(String, nullable=True)
     # 由数据库生成当前时间，告诉SQLAlchemy这是带时区的时间戳
-    created_at = Column(DateTime(timezone=True, server_default=func.now()))
-    completed_job = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    completed_at = Column(DateTime(timezone=True), nullable=True)

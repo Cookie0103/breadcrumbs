@@ -2,6 +2,10 @@ from fastapi import FastAPI
 # 允许前端能跨域访问后端API，前后端端口不一致
 from fastapi.middleware.cors import CORSMiddleware
 from core.config import settings
+from routers import story, job
+from db.database import create_tables
+
+create_tables()
 
 app = FastAPI(
     title="Choose Your Own Adventure Game API",
@@ -19,10 +23,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(story.router, prefix=settings.API_PREFIX)
+app.include_router(job.router, prefix=settings.API_PREFIX)
+
+
 if __name__ == "__main__":
     import uvicorn
     # uvicorn.run(app:"main:app", host="0.0.0.0", port=8000, reload=True)
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
 
 
 
