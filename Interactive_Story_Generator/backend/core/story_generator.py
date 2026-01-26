@@ -19,6 +19,10 @@ from core.prompts import STORY_PROMPT
 from models.story import Story, StoryNode
 from core.models import StoryLLMResponse, StoryNodeLLM
 
+# 可选的加载envariables
+# from dotenv import load_dotenv
+# load_dotenv()
+
 
 class ChatZhipuAI(BaseChatModel):
     """自定义的智谱AI聊天模型类"""
@@ -73,14 +77,17 @@ class StoryGenerator:
     @classmethod
     def _get_llm(cls):
         # TODO: 需要改为能用GLM模型调用的格式
+        # 获取LLM实例
         return ChatZhipuAI(api_key=settings.ZAI_API_KEY, model="GLM-4.7-Flash")
         # return ChatOpenAI(model="gpt-4-turbo")
 
     @classmethod
     def generate_story(cls, db: Session, session_id: str, theme: str = "fantasy") -> Story:
+        # 调用AI生成完整故事，解析并存储到数据库
         llm = cls._get_llm()
+        # 创建JSON解析器
         story_parser = PydanticOutputParser(pydantic_object=StoryLLMResponse)
-        
+        # 构建提示词模板
         prompt = ChatPromptTemplate.from_messages([
             (
                 "system",
@@ -91,16 +98,16 @@ class StoryGenerator:
                 f"Create the story with this theme: {theme}"
             )
         ]).partial(format_instructions=story_parser.get_format_instructions())
-        
+        # 调用LLM生成故事
         raw_response = llm.invoke(prompt.invoke({}))
         
         response_text = raw_response
         
         if hasattr(raw_response, "content"):
             response_text = raw_response.content
-        
+        # 解析生成的结果
         story_structure = story_parser.parse(response_text)
-        
+        # 保存故事的基本信息到数据库
         story_db = Story(title=story_structure.title, session_id=session_id)
         db.add(story_db)
         db.flush()
@@ -110,6 +117,7 @@ class StoryGenerator:
             root_node_data = StoryNodeLLM.model_validate(root_node_data)
         
         # TODO: process data
+        # 递归处理故事节点数
         cls._process_story_node(db, story_db.id, root_node_data, is_root=True)
         
         db.commit()
@@ -117,6 +125,9 @@ class StoryGenerator:
 
     @classmethod
     def _process_story_node(cls, db: Session, story_id: int, node_data: StoryNodeLLM, is_root: bool = False) -> StoryNode:
+        # 递归处理故事节点，将树形式结构存储到数据库
+        # 如果节点有选项，则递归处理子节点
+        # 返回创建的数据库节点对象
         node = StoryNode(
             story_id=story_id,
             content=node_data.content if hasattr(node_data, "content") else node_data["content"],

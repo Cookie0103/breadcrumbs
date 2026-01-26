@@ -4,6 +4,7 @@ from sqlalchemy.sql import func  # 定义SQL函数
 from db.database import Base
 
 class StoryJob(Base):
+    # 存储故事生成任务的状态
     __tablename__ = "story_jobs"
 
     id = Column(Integer, primary_key=True, index=True)

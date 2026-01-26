@@ -5,6 +5,7 @@ from sqlalchemy.orm import relationship  # 定义关联表
 from db.database import Base
 
 class Story(Base):
+    # 故事基本信息表
     __tablename__ = "stories"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -15,6 +16,7 @@ class Story(Base):
     nodes = relationship("StoryNode", back_populates="story")
 
 class StoryNode(Base):
+    # 故事节点表，存储每个分支节点
     __tablename__ = "story_nodes"
 
     id = Column(Integer, primary_key=True, index=True)
