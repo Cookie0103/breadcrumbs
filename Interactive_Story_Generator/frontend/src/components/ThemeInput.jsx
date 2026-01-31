@@ -5,6 +5,7 @@ function ThemeInput({onSubmit}) {
     const [error, setError] = useState("");
 
     const handleSubmit = (e) => {
+        // 提交表单但是浏览器不会刷新页面
         e.preventDefault();
 
         if (!theme.trim()) {
