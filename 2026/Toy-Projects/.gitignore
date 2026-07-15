@@ -1,0 +1,7 @@
+# Jupyter
+test.ipynb
+
+.venv
+.vscode
+
+weather/
